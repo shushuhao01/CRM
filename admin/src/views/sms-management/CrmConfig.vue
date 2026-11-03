@@ -52,7 +52,13 @@
           <el-input v-model="smsForm.accessKey" placeholder="请输入AccessKey" />
         </el-form-item>
         <el-form-item label="SecretKey">
-          <el-input v-model="smsForm.secretKey" type="password" show-password placeholder="请输入SecretKey" />
+          <el-input v-model="smsForm.secretKey" type="password" show-password placeholder="请输入SecretKey">
+            <template #append>
+              <el-button :disabled="!smsForm.secretKey" @click="copySecret(smsForm.secretKey)">
+                <el-icon><CopyDocument /></el-icon> 复制
+              </el-button>
+            </template>
+          </el-input>
         </el-form-item>
         <el-form-item label="短信签名">
           <el-input v-model="smsForm.signName" placeholder="需在服务商平台审核通过" />
@@ -88,7 +94,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Lock, Unlock, Check, Refresh } from '@element-plus/icons-vue'
+import { Lock, Unlock, Check, Refresh, CopyDocument } from '@element-plus/icons-vue'
 import request from '@/api/request'
 
 const saving = ref(false)
@@ -123,9 +129,36 @@ const loadConfig = async () => {
       } else {
         isManaged.value = false
       }
+      // 后端 /system-config 对 secretKey 做了脱敏，这里回填明文以便查看与复制
+      if (smsForm.secretKey === '******') {
+        await fillRealSecret()
+      }
     }
   } catch (e) {
     console.error('加载短信配置失败', e)
+  }
+}
+
+// 读取未脱敏的密钥明文
+const fillRealSecret = async () => {
+  try {
+    const res = await request.get('/system-config/distribute-secrets') as any
+    if (res.success && res.data?.smsSecretKey) {
+      smsForm.secretKey = res.data.smsSecretKey
+    }
+  } catch (e) {
+    console.error('获取密钥明文失败', e)
+  }
+}
+
+// 复制密钥明文
+const copySecret = async (text: string) => {
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+    ElMessage.success('已复制到剪贴板')
+  } catch (e) {
+    ElMessage.error('复制失败，请手动选择复制')
   }
 }
 

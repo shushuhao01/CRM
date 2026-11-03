@@ -121,7 +121,13 @@
               <el-input v-model="smsForm.accessKeyId" placeholder="阿里云 AccessKey ID" />
             </el-form-item>
             <el-form-item label="AccessKey Secret">
-              <el-input v-model="smsForm.accessKeySecret" type="password" show-password placeholder="阿里云 AccessKey Secret" />
+              <el-input v-model="smsForm.accessKeySecret" type="password" show-password placeholder="阿里云 AccessKey Secret">
+                <template #append>
+                  <el-button :disabled="!smsForm.accessKeySecret" @click="copySecret(smsForm.accessKeySecret)">
+                    <el-icon><CopyDocument /></el-icon> 复制
+                  </el-button>
+                </template>
+              </el-input>
             </el-form-item>
             <el-form-item label="短信签名">
               <el-input v-model="smsForm.signName" placeholder="如：云客CRM" />
@@ -368,7 +374,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Check, Plus, QuestionFilled } from '@element-plus/icons-vue'
+import { Check, Plus, QuestionFilled, CopyDocument } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import request from '@/api/request'
 
@@ -435,6 +441,17 @@ const loadSmsConfig = async () => {
     }
   } catch (e) {
     console.error('加载短信配置失败', e)
+  }
+}
+
+// 复制密钥明文
+const copySecret = async (text: string) => {
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+    ElMessage.success('已复制到剪贴板')
+  } catch (e) {
+    ElMessage.error('复制失败，请手动选择复制')
   }
 }
 

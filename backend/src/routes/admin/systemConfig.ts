@@ -197,13 +197,13 @@ router.get('/system-config/sms', async (_req: Request, res: Response) => {
 
     if (result && result.length > 0) {
       const data = JSON.parse(result[0].config_value || '{}')
-      // 不返回完整的 secret，只返回是否已配置
+      // 返回完整 secret，供后台查看明文与复制
       res.json({
         success: true,
         data: {
           enabled: data.enabled || false,
           accessKeyId: data.accessKeyId || '',
-          accessKeySecret: data.accessKeySecret ? '******' : '',
+          accessKeySecret: data.accessKeySecret || '',
           signName: data.signName || '',
           templateCode: data.templateCode || '', // 保留兼容旧版
           templates: migrateTemplateKeys(data.templates || {})
