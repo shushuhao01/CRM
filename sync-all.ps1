@@ -159,6 +159,10 @@ if (-not $skipSubtree) {
         git checkout -b $tempBranch --quiet 2>&1 | Out-Null
         git rm -rf website/ --cached --quiet 2>&1 | Out-Null
         git rm -rf admin/ --cached --quiet 2>&1 | Out-Null
+        # 内部资料不同步到子仓库：私有化部署文档包 / docs 内部文档 / 重要文档
+        git rm -rf private-deploy/ --cached --quiet 2>&1 | Out-Null
+        git rm -rf docs/ --cached --quiet 2>&1 | Out-Null
+        git rm -rf "重要文档/" --cached --quiet 2>&1 | Out-Null
         git commit -m "crm-system sync" --quiet 2>&1 | Out-Null
         $null = git push -f crm-system ${tempBranch}:main 2>&1
         if ($LASTEXITCODE -eq 0) { Write-Host "  [OK] crm-system synced" -ForegroundColor Green }

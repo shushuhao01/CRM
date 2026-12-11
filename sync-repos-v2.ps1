@@ -78,6 +78,10 @@ if (-not $onlyWebsite -and -not $onlyAdmin -and -not $onlyApp) {
             Write-Host "  移除website、admin目录..." -ForegroundColor Gray
             git rm -rf website/ --cached --quiet 2>&1 | Out-Null
             git rm -rf admin/ --cached --quiet 2>&1 | Out-Null
+            # 内部资料不同步到子仓库：私有化部署文档包 / docs 内部文档 / 重要文档
+            git rm -rf private-deploy/ --cached --quiet 2>&1 | Out-Null
+            git rm -rf docs/ --cached --quiet 2>&1 | Out-Null
+            git rm -rf "重要文档/" --cached --quiet 2>&1 | Out-Null
             # crmAPP已经是独立仓库，不在索引中
             
             # 提交更改
